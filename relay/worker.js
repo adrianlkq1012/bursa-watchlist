@@ -13,6 +13,8 @@
 //   PUT /watchlist            replace it; needs the owner passcode in X-Owner-Key
 //   POST /watchlist/claim     set the owner passcode the first time (only while none is set)
 //   POST /watchlist/verify    check a passcode
+//   POST /rerun               start a timer run of the daily build now (used by the health check);
+//                             it builds only an edition that is due and not yet delivered, at most every 10 minutes
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 const Y = "https://query1.finance.yahoo.com";
@@ -28,6 +30,15 @@ export default {
     if (url.pathname.startsWith("/watchlist")) {
       try { return reply(await watchlist(request, url, env)); }
       catch (e) { return reply({ error: String(e.message || e) }, e.status || 500); }
+    }
+    if (url.pathname === "/rerun" && request.method === "POST") {
+      // No passcode needed: a timer run can only deliver a due, undelivered edition, so the
+      // worst a stranger can do is start a run that stops within seconds. KV limits the rate.
+      const last = Number(await env.WATCHLIST.get("rerun_at")) || 0;
+      if (Date.now() - last < 10 * 60e3) return reply({ error: "A run was started in the last 10 minutes" }, 429);
+      await env.WATCHLIST.put("rerun_at", String(Date.now()));
+      const status = await dispatch(env);
+      return reply({ started: status === 204, github: status }, status === 204 ? 200 : 502);
     }
     if (request.method !== "GET") return reply({ error: "GET only" }, 405);
 
@@ -54,16 +65,21 @@ export default {
   // shortly after each one is a harmless backup. Needs the GH_TOKEN secret (a fine-grained
   // token with Actions read and write on this repository only).
   async scheduled(event, env, ctx) {
-    if (!env.GH_TOKEN) return console.log("timer: no GH_TOKEN secret, nothing started");
+    console.log(`timer ${event.cron}: GitHub answered ${await dispatch(env)}`);  // 204 means started
+  },
+};
+
+// Starts the Daily dashboard workflow as a "timer" run. Returns GitHub's HTTP status (204 = started).
+async function dispatch(env) {
+    if (!env.GH_TOKEN) { console.log("timer: no GH_TOKEN secret, nothing started"); return 0; }
     const r = await fetch("https://api.github.com/repos/adrianlkq1012/bursa-watchlist/actions/workflows/daily.yml/dispatches", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: "application/vnd.github+json",
                  "User-Agent": "bursa-relay", "X-GitHub-Api-Version": "2022-11-28" },
       body: JSON.stringify({ ref: "main", inputs: { timer: "true" } }),
     });
-    console.log(`timer ${event.cron}: GitHub answered ${r.status}`);  // 204 means started
-  },
-};
+    return r.status;
+}
 
 const memo = new Map();
 
