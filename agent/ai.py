@@ -324,6 +324,15 @@ Europe, so do not add a second Bursa item at the end. If klci_today.traded_today
 prices are not available (it may be a holiday) and treat all Bursa figures as the previous session's"""
 
 
+BURSA_LUNCH = """lunch, during Bursa's midday break (12:30-14:30 MYT), for an investor deciding what to do when trading
+restarts at 14:30. Keep it short: 3 items. Item 1 (category Bursa) is the morning session: the KLCI's open, where it broke for
+lunch and its range (klci_today), breadth, which sectors and big caps led or dragged, and why. Then the most useful of: how
+China, Hong Kong and the rest of Asia are trading this morning, what US index futures signal for tonight, and any news since
+this morning that moves Bursa. Do not retell last night's US story unless something new happened. "movers": 3-6 Bursa or Asian
+stock moves this morning. "watching": 3-4 things for the afternoon session and tonight. "bursa_focus": the one thing to watch
+when trading restarts at 14:30. If klci_today.traded_today is not true, say plainly that today's Bursa prices are not available"""
+
+
 def market_radar(radar: dict, morning: bool):
     data = {
         "now_malaysia": f"{radar['date']}, {radar['time']} MYT",
@@ -336,7 +345,8 @@ def market_radar(radar: dict, morning: bool):
         "news_numbered": [f"{i} | {n['date']} | {n['source']} | {n['title']}" + (f" | {n['summary']}" if n.get("summary") else "")
                           for i, n in enumerate(radar["news"], 1)],
     }
-    task = f"""Write today's "Global Market Radar: What Matters for Bursa" ({BURSA_START if 'Morning' in radar['edition'] else 'lead with the overnight stories from the US and Europe' if morning else 'evening, after Bursa closes: lead with what drove Bursa and Asia today, then the overnight setup' if 'Evening' in radar['edition'] else 'weekend: recap the stories that drove the week, from the US to Bursa, and what is coming up next week'}).
+    task = f"""Write today's "Global Market Radar: What Matters for Bursa" ({BURSA_START if 'Morning' in radar['edition'] else BURSA_LUNCH if 'Lunch' in radar['edition'] else 'lead with the overnight stories from the US and Europe' if morning else 'evening, after Bursa closes: lead with what drove Bursa and Asia today, then the overnight setup' if 'Evening' in radar['edition'] else 'weekend: recap the stories that drove the week, from the US to Bursa, and what is coming up next week'}).
+Where the note in brackets above sets a length or order, it overrides the defaults below.
 Give 4-6 items ranked by importance. Cover a war or geopolitical development if the news has one, and finish with an item on Bursa itself (breadth, sectors, big caps and why they moved).
 Use us_stocks: big_movers_last_session for the day's biggest company moves, and key_stocks (with previous_session_pct and five_day_pct) for moves earlier in the week that still matter.
 Refer to each session by its weekday (e.g. "Thursday's close"). A market whose session is today and still open (Bursa trades until 17:00 MYT) has not closed: say "so far today".

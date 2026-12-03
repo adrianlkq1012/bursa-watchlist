@@ -19,8 +19,10 @@ def edition(now: datetime):
     if now.weekday() >= 5:
         return f"{now:%Y-%m-%d} weekend"
     t = (now.hour, now.minute)
-    if (9, 20) <= t < (17, 0):
+    if (9, 20) <= t < (12, 30):
         return f"{now:%Y-%m-%d} morning"  # from Bursa's open, allowing for 15-minute-old prices
+    if (12, 45) <= t < (14, 30):
+        return f"{now:%Y-%m-%d} lunch"  # Bursa's midday break; useless once trading restarts
     if t >= (18, 10):
         return f"{now:%Y-%m-%d} evening"
     return None

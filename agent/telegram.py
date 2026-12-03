@@ -39,12 +39,14 @@ def numbers(radar: dict) -> str:
 
 def opening(radar: dict) -> str:
     o = radar.get("bursa_open") or {}
-    if not o.get("traded_today") or "Morning" not in radar["edition"]:
+    lunch = "Lunch" in radar["edition"]
+    if not o.get("traded_today") or not (lunch or "Morning" in radar["edition"]):
         return ""
     b = radar.get("bursa") or {}
-    breadth = f"\n{b['gainers']} gainers, {b['losers']} losers so far" if b else ""
-    return (f"🔔 <b>Bursa's start</b>: KLCI opened {o['open']:,.2f} ({o['open_pct']:+.2f}%), "
-            f"now {o['now']:,.2f} ({o['now_pct']:+.2f}%){breadth}")
+    breadth = f"\n{b['gainers']} gainers, {b['losers']} losers {'this morning' if lunch else 'so far'}" if b else ""
+    range_ = f", range {o['low']:,.2f}-{o['high']:,.2f}" if lunch else ""
+    return (f"{'🍱 <b>Morning session</b>' if lunch else '🔔 <b>Bursa' + chr(39) + 's start</b>'}: KLCI opened {o['open']:,.2f} ({o['open_pct']:+.2f}%), "
+            f"{'at the break' if lunch else 'now'} {o['now']:,.2f} ({o['now_pct']:+.2f}%){range_}{breadth}")
 
 
 def messages(radar: dict, site: str) -> list:

@@ -18,6 +18,8 @@ MARKETS = [
     ("BZ=F", "Brent crude (US$/barrel)", "%"), ("GC=F", "Gold (US$/oz)", "%"),
     ("^TNX", "US 10-year Treasury yield (%)", "pt"), ("DX-Y.NYB", "US dollar index", "%"),
     ("MYR=X", "USD/MYR", "%"), ("^KLSE", "FBM KLCI", "%"),
+    # Trade through Asian hours, so they show how Wall Street is set to open tonight
+    ("ES=F", "S&P 500 futures", "%"), ("NQ=F", "Nasdaq 100 futures", "%"),
 ]
 
 # Topics for the news search: the stories that move markets, not just market wraps
@@ -145,7 +147,8 @@ def build(relay: str, now: datetime) -> dict:
         "time": now.strftime("%H:%M"),
         "edition": "Weekend edition, looking back on the week" if weekend
                    else "Early edition, before Bursa opens" if now.hour < 9
-                   else "Morning edition, how Bursa started the day" if now.hour < 12
+                   else "Morning edition, how Bursa started the day" if (now.hour, now.minute) < (12, 30)
+                   else "Lunch edition, Bursa's midday break" if (now.hour, now.minute) < (14, 30)
                    else "Daytime edition, Bursa still open" if morning else "Evening edition, after Bursa closes",
         "markets": [quote(*m) for m in MARKETS],
         "bursa_open": bursa_open(now),
