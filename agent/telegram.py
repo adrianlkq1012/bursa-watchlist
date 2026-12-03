@@ -123,6 +123,15 @@ def send_radar(radar: dict, site: str, quiet: bool = False) -> bool:
         texts = digest(radar, site)
     else:
         texts = [f'⚠️ Today\'s Market Radar couldn\'t be built. Another attempt follows. <a href="{escape(site)}">Open the dashboard</a>']
+    return send(texts)
+
+
+def send(texts: list) -> bool:
+    """Sends HTML messages to every chat in TELEGRAM_CHAT_ID. True if all arrived."""
+    token, chats = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID", "")
+    if not token or not chats.strip():
+        print("TG   skipped (no Telegram secrets)")
+        return False
     ok = True
     for chat in (c.strip() for c in chats.split(",") if c.strip()):
         try:
@@ -130,7 +139,7 @@ def send_radar(radar: dict, site: str, quiet: bool = False) -> bool:
                 body = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML",
                                                "disable_web_page_preview": "true"}).encode()
                 urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", body, timeout=30)
-            print(f"TG   radar sent ({len(texts)} message(s))")
+            print(f"TG   sent ({len(texts)} message(s))")
         except urllib.error.HTTPError as err:
             # Never print the token or chat id: the logs of a public repo are public
             ok = False
@@ -139,3 +148,9 @@ def send_radar(radar: dict, site: str, quiet: bool = False) -> bool:
             ok = False
             print(f"TG   send failed: {type(err).__name__}")
     return ok
+
+
+if __name__ == "__main__":
+    # python3 -m agent.telegram "message" sends one plain-text message (used by the health check)
+    import sys
+    sys.exit(0 if send([escape(" ".join(sys.argv[1:]))]) else 1)

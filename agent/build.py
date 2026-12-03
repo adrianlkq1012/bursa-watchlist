@@ -194,9 +194,13 @@ def main():
     tried = live.get("edition") == edition
     sent = telegram.send_radar(market_radar, f"https://{owner}.github.io/{repo}/", quiet=tried and live.get("digest"))
     written = bool((market_radar or {}).get("ai"))
+    # history: the last 40 runs that built something, for the health check
+    entry = {"edition": edition, "at": datetime.now(MYT).strftime("%Y-%m-%d %H:%M"),
+             "written": written, "sent": sent, "model": ((market_radar or {}).get("ai") or {}).get("model")}
     (docs / "status.json").write_text(json.dumps({
         "edition": edition, "delivered": bool(written and sent),
         "digest": bool((tried and live.get("digest")) or (sent and not written)),
+        "history": (live.get("history") or [])[-39:] + [entry],
     }))
 
 
