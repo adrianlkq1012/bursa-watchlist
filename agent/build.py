@@ -202,7 +202,15 @@ def main():
         "digest": bool((tried and live.get("digest")) or (sent and not written)),
         "history": (live.get("history") or [])[-39:] + [entry],
     }))
+    # A GitHub annotation, readable without signing in, so the cloud health check can see deliveries
+    print(f"::notice title=Radar delivery::{json.dumps(entry)}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        # The traceback as a GitHub annotation, so the cloud health check can read it without logs access
+        import traceback
+        print("::error title=Build crashed::" + traceback.format_exc()[-3000:].replace("%", "%25").replace("\n", "%0A"))
+        raise

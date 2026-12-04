@@ -6,6 +6,10 @@ on:
     # agent/due.py builds an edition only when it is due and not yet delivered, and otherwise
     # stops within seconds. However late the timer is, some check lands in each window.
     - cron: "17,47 * * * *"
+  push:
+    # The cloud health check retries a missing edition by updating this file
+    branches: [main]
+    paths: [ops/rerun]
   workflow_dispatch: # lets you run it manually from the Actions tab
     inputs:
       timer:
