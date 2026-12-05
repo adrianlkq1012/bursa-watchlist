@@ -4,9 +4,9 @@ compatibility_date = "2026-10-01"
 
 # On-time starts for the radar (times are UTC; Malaysia is UTC+8), weekdays only:
 # morning edition 09:20 with a 09:35 backup, lunch edition 12:47 with a 13:05 backup,
-# evening edition 18:12 with an 18:40 backup.
+# evening edition 18:12 with an 18:40 backup. Use MON-FRI: in Cloudflare's cron, 1-5 means Sunday to Thursday.
 [triggers]
-crons = ["20,35 1 * * 1-5", "47 4 * * 1-5", "5 5 * * 1-5", "12,40 10 * * 1-5"]
+crons = ["20,35 1 * * MON-FRI", "47 4 * * MON-FRI", "5 5 * * MON-FRI", "12,40 10 * * MON-FRI"]
 
 # Stores the owner's watchlist and a hash of their passcode
 [[kv_namespaces]]

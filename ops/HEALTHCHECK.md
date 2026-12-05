@@ -56,7 +56,8 @@ curl -s "https://api.github.com/repos/$R/check-runs/<build job id>/annotations" 
      fine; Yahoo, Bing or GitHub briefly failing): not a bug. Do nothing; the half-hourly runs
      and the next check retry. Don't message the owner.
    - No `workflow_dispatch` runs at all today near the timer times while `schedule` runs exist:
-     the relay's timer has stopped (its GitHub token probably expired). Owner only, see 7.
+     the relay's timer has stopped (its GitHub token expired, or its schedule is wrong). Owner
+     only, see 7. Don't guess which: say the timer stopped.
 6. A real bug in this repo's code (for example an exception in the "Build crashed" traceback, or
    a data source whose format changed): fix it.
    - Make the smallest change that fixes it, in the style of the surrounding code. Never change
@@ -71,12 +72,12 @@ curl -s "https://api.github.com/repos/$R/check-runs/<build job id>/annotations" 
    - If you can't fix it safely, change nothing and tell the owner briefly what is wrong.
 7. Only the owner can fix it (tell them, at most once a day, at the 6:45pm check unless it blocks
    today's next edition):
-   - The relay's timer stopped (see 5): its GitHub token has expired.
+   - The relay's timer stopped (see 5).
    - Telegram rejects messages (`sent` false on every build today): the bot token changed.
    - The `deploy` job fails on every run today: GitHub Pages is broken.
    - Every build today has `written` false over several hours: the Gemini key may be invalid.
    Say exactly what to do, in plain words, e.g.
-   `python3.13 -m agent.telegram "⚠️ Radar: the relay's timer has stopped, probably its GitHub token expired. Ask Claude to help you renew it."`
+   `python3.13 -m agent.telegram "⚠️ Radar: the relay's timer didn't start today's editions (I sent them by hand). Ask Claude to check the relay."`
 
 ## Never
 
