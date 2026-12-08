@@ -78,6 +78,30 @@
       "news_match": [
         "JCY"
       ]
+    },
+    {
+      "code": "0338",
+      "name": "Oriental Kopi Holdings Berhad",
+      "short": "KOPI",
+      "news_query": "\"Oriental Kopi\"",
+      "drivers": [
+        {
+          "ticker": "KC=F",
+          "label": "Coffee (arabica)",
+          "effect": "negative",
+          "why": "Coffee beans are a key ingredient cost"
+        },
+        {
+          "ticker": "MYR=X",
+          "label": "USD/MYR",
+          "effect": "negative",
+          "why": "Imported ingredients are priced in USD"
+        }
+      ],
+      "news_match": [
+        "Oriental Kopi",
+        "KOPI"
+      ]
     }
   ],
   "market": {
