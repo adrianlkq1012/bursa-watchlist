@@ -17,6 +17,13 @@ def _parse(xml: bytes, query: str):
         return None
 
 
+def _mentions(title: str, name: str) -> bool:
+    """Names with a word in capitals must match exactly: "VS Industry" isn't "P/E vs Industry"."""
+    if any(w.isupper() for w in name.split()):
+        return name in title
+    return name.lower() in title.lower()
+
+
 def search(query: str, days: int = 30, limit: int = 8, match: list = None) -> list:
     """match: if given, keep only headlines that mention one of these words."""
     q = urllib.parse.quote(f"{query} when:{days}d")
@@ -37,7 +44,7 @@ def search(query: str, days: int = 30, limit: int = 8, match: list = None) -> li
         title = it.findtext("title") or ""
         if source and title.endswith(f" - {source}"):
             title = title[: -len(source) - 3]
-        if match and not any(m.lower() in title.lower() for m in match):
+        if match and not any(_mentions(title, m) for m in match):
             continue
         key = title.lower()[:60]
         if key in seen:
